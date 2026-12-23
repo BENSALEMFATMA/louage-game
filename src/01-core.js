@@ -76,7 +76,9 @@ const _ = null, TUNES = {
   title:  { bpm: 92,  v: [4,_,5,4,3,_,2,_,3,_,4,3,2,1,0,_, 0,_,2,3,4,_,5,_,4,3,2,1,0,_,_,_] },
   medina: { bpm: 100, v: [0,_,2,_,3,4,3,2,1,_,2,1,0,_,_,_, 4,_,4,5,6,_,5,4,3,4,3,2,1,_,0,_] },
   rush:   { bpm: 134, v: [0,0,2,_,3,_,2,3,4,_,3,2,1,2,0,_, 4,4,5,_,7,_,5,4,3,_,4,3,2,1,0,_] },
-  drive:  { bpm: 144, v: [0,_,4,_,3,2,3,_,4,5,4,3,2,_,1,_, 0,_,4,_,5,6,7,_,6,5,4,3,2,1,0,_] },
+  // Mezwed in the louage: a quick 6/8, one note per step, _ holds the note because the bag never stops blowing
+  drive:  { bpm: 88, mezwed: 1, r: 'D.tT.tDDtT.t', v: [4,_,4,5,4,3, 4,_,_,3,2,3, 4,_,4,5,4,3, 2,_,3,2,1,_, 2,_,2,3,2,1, 2,_,3,4,3,2, 1,_,2,1,0,1, 0,_,_,_,_,_,
+    4,_,5,6,5,4, 5,_,_,4,3,4, 5,_,4,3,4,5, 4,_,_,_,3,2, 3,_,3,4,3,2, 3,_,2,1,2,3, 2,1,2,1,0,1, 0,_,_,_,_,_] },
   sidi:   { bpm: 84,  v: [7,_,_,6,5,_,4,_,5,_,4,3,4,_,_,_, 4,_,5,_,3,_,2,_,1,_,2,1,0,_,_,_] },
   wedding:{ bpm: 130, v: [4,4,_,5,4,_,3,2,3,3,_,4,3,_,2,1, 2,2,_,3,4,_,5,4,3,2,1,2,0,_,0,_] } };
 function wake() {
@@ -94,15 +96,28 @@ function tone(f, t, d, type = 'triangle', v = .12, f2) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .02);
 }
 function tek(t, v) { const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); b.buffer = noise; f.type = 'bandpass'; f.frequency.value = 3200; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); b.connect(f).connect(g).connect(out); b.start(t); b.stop(t + .1); }
+// Two reed pipes, a hair apart in pitch, squeezed through one nasal filter. Quarter tones, as on a real mezwed.
+const MEZWED = [0, 1.5, 3, 5, 7, 8.5, 10], pipeHz = d => 440 * 2 ** (MEZWED[d] / 12);
+function pipes(f, t, d, grace) {
+  const g = ac.createGain(), nose = ac.createBiquadFilter(), soft = ac.createBiquadFilter(); nose.type = 'peaking'; nose.frequency.value = 1500; nose.Q.value = 1.4; nose.gain.value = 11; soft.type = 'lowpass'; soft.frequency.value = 4200;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.026, t + .012); g.gain.setValueAtTime(.026, t + d); g.gain.linearRampToValueAtTime(0, t + d + .02);
+  for (const [type, k] of [['sawtooth', 1], ['square', 1.008]]) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime((grace || f) * k, t); if (grace) o.frequency.setValueAtTime(f * k, t + .045); o.connect(nose); o.start(t); o.stop(t + d + .03); }
+  nose.connect(soft).connect(g).connect(out);
+}
+// One step of a tune at time t; len is the step's length
+function playStep(q, b, t, len) {
+  const R = q.r || 'D.T..TD.T.D.T.tt', r = R[b % R.length];
+  if (r === 'D') tone(120, t, .22, 'sine', .32, 55); else if (r !== '.') tek(t, r === 'T' ? .2 : .09);
+  if (q.mezwed) { const i = b % q.v.length, n = q.v[i]; if (n != null) { let k = 1; while (q.v[i + k] === _ && i + k < q.v.length) k++; pipes(pipeHz(n), t, k * len, k > 1 && pipeHz(n + 1)); } return; }
+  if (b % 2 === 0) { const n = q.v[(b / 2) % q.v.length]; if (n != null) { tone(hz(n), t, .34, 'triangle', .1); tone(hz(n) * 2.005, t, .16, 'sawtooth', .014); } }
+  if (b % 16 === 0) tone(hz(0) / 4, t, 1.1, 'triangle', .13);
+}
 function music() {
   if (!ac || ac.state !== 'running' || !tune) return;
+  if (Mine.ride(tune === 'drive')) { nextT = 0; return; }
   const q = TUNES[tune]; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
   while (nextT < ac.currentTime + .15) {
-    const r = 'D.T..TD.T.D.T.tt'[beat % 16];
-    if (r === 'D') tone(120, nextT, .22, 'sine', .32, 55); else if (r !== '.') tek(nextT, r === 'T' ? .2 : .09);
-    if (beat % 2 === 0) { const n = q.v[(beat / 2) % q.v.length]; if (n != null) { tone(hz(n), nextT, .34, 'triangle', .1); tone(hz(n) * 2.005, nextT, .16, 'sawtooth', .014); } }
-    if (beat % 16 === 0) tone(hz(0) / 4, nextT, 1.1, 'triangle', .13);
-    beat++; nextT += 30 / q.bpm / 2;
+    const len = 30 / q.bpm / 2; playStep(q, beat, nextT, len); beat++; nextT += len;
   }
 }
 const SFX = { ok: [[660, 0], [880, .07]], bad: [[190, 0], [140, .09]], coin: [[988, 0], [1319, .06]], blip: [[520, 0]], jump: [[340, 0, 620]], win: [[587, 0], [740, .1], [880, .2], [1175, .32]], horn: [[415, 0], [415, .16]], meow: [[700, 0, 480]] };
