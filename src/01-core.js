@@ -19,7 +19,7 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 // ---------- Saved game ----------
-const FRESH = () => ({ ch: 1, best2: 0, at: null, money: 2, jasmine: 0, baraka: 0, rings: 0, cats: [], done: {}, who: 'lina', best: 0,
+const FRESH = () => ({ ch: 1, best2: 0, best3: 0, at: null, money: 2, jasmine: 0, baraka: 0, rings: 0, cats: [], done: {}, who: 'lina', best: 0,
   names: { lina: 'Fatma', salma: 'Wafa', nour: 'Emna' }, mute: false });
 let S = FRESH();
 try { const o = JSON.parse(localStorage.getItem('louage')); if (o) {
@@ -28,7 +28,7 @@ try { const o = JSON.parse(localStorage.getItem('louage')); if (o) {
   S = { ...S, ...o, names };
 } } catch {}
 const save = () => { try { localStorage.setItem('louage', JSON.stringify(S)); } catch {} };
-const newGame = (ch = 1) => { S = { ...FRESH(), ch, money: ch === 2 ? 20 : 2, names: S.names, mute: S.mute, best: S.best, best2: S.best2 }; save(); };
+const newGame = (ch = 1) => { S = { ...FRESH(), ch, money: ch === 2 ? 20 : 2, names: S.names, mute: S.mute, best: S.best, best2: S.best2, best3: S.best3 }; save(); };
 const once = (key, pts) => { if (S.done[key]) return false; S.done[key] = 1; S.baraka += pts; save(); return true; };
 
 // ---------- Input ----------
@@ -36,7 +36,7 @@ const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right
   Space: 'jump', KeyE: 'act', Enter: 'act', Tab: 'swap', KeyM: 'mute' };
 const held = new Set(), hits = new Set(), ptrs = new Map();
 let touch = matchMedia('(pointer: coarse)').matches, btns = [], pads = [];
-const typing = () => document.getElementById('names').open;
+const typing = () => !!document.querySelector('dialog[open]');
 addEventListener('keydown', e => {
   if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
   const n = /^(Digit|Numpad)([1-9])$/.exec(e.code), a = n ? n[2] : MAP[e.code];
