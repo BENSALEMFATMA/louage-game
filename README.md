@@ -7,6 +7,11 @@ An anime-style browser game about three friends crossing Tunisia by louage, the 
 ## The trips
 1. **Tunis to Sidi Bou Said** - bargain in the medina, serve lablebi, fill the louage, dodge potholes and sheep, catch bambalouni, and find the right blue door before the wedding.
 2. **Zaghouan** - drive past the Roman aqueduct, pick nesri roses, distil their water, trade it for ka'ak warka, and bring water back to Carthage.
+3. **The FSEGT exam** - alone or online with two friends: share answers, use your superpowers, and don't let the prof catch you.
+
+## Play the exam together
+Title screen > FSEGT exam > Create a room, then send the 4 letters to your friends, who choose Join a room. Empty seats are played by the computer.
+The creator should keep the game open on screen: the exam runs in their browser. If a friend cannot connect, try another Wi-Fi network. Players connect to each other directly, with help from the free public [PeerJS](https://peerjs.com) server.
 
 ## Controls
 | | Computer | Phone |
@@ -15,6 +20,9 @@ An anime-style browser game about three friends crossing Tunisia by louage, the 
 | Jump | Space | On-screen button |
 | Talk | E | Talk button |
 | Switch girl | 1, 2, 3 | Tap a face |
+| Exam: write or copy | Hold Space | Hold the Write button |
+| Exam: pass an answer | 1, 2 | On-screen buttons |
+| Exam: superpower | E | On-screen button |
 | Sound | M | Sound button |
 
 ## Run it
@@ -29,6 +37,8 @@ The game is plain JavaScript on a canvas, with no libraries.
 
 After a change, run `python tools/build.py` (Python 3, no packages needed) and reload the page.
 To test a whole playthrough, serve the folder, load `tools/bot.js` in the browser console, then run `await bot(true, 1)`. The first value is playing well or badly, the second is the chapter.
+
+The exam rules have their own check: `node tools/test-exam.js`.
 
 Ideas for new cities, better Tunisian expressions and corrections are welcome: open an issue or a pull request.
 

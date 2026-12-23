@@ -1,7 +1,7 @@
 // Title screen, the phone call, and the medina of Tunis.
 SCENES.title = () => {
   const go1 = () => { newGame(); go('intro'); }; let sel = 0;
-  const opts = () => [['New trip', go1], ['Zaghouan', () => { newGame(2); go('intro2'); }], ...(S.at ? [['Continue', () => go(S.at)]] : []), ['Change names', openNames]];
+  const opts = () => [['New trip', go1], ['Zaghouan', () => { newGame(2); go('intro2'); }], ['FSEGT exam', () => go('fsegt')], ...(S.at ? [['Continue', () => go(S.at)]] : []), ['Change names', openNames]];
   return { tune: 'title', update() { const o = opts(); if (hit('down') || hit('right')) sel = (sel + 1) % o.length; if (hit('up') || hit('left')) sel = (sel + o.length - 1) % o.length; if (hit('act') || hit('jump')) o[Math.min(sel, o.length - 1)][1](); },
     draw() {
       sky('#1a78d6', '#5db8f2', '#d9f3fb'); cloud(790, 190, 1.7); cloud(180, 150, .8); cloud(480 + Math.sin(time * .1) * 20, 262, .9);
@@ -16,7 +16,7 @@ SCENES.title = () => {
       T('Three friends, eight seats, one wedding', 484, 164, 23, '#fff', { line: COL.deep, lw: 6, w: 700 });
       opts().forEach(([l, f], i) => button(l, 484 + i % 3 * 152, 186 + (i / 3 | 0) * 58, 142, 48, f, { on: sel === i && !touch, size: 19, col: i ? '#fff' : COL.red, ink: i ? INK : '#fff' }));
       muteBtnAt(846, 494);
-      if (S.best || S.best2) T(`Best baraka: ${S.best}` + (S.best2 ? `   Zaghouan: ${S.best2}` : ''), S.at ? 642 : 484, S.at ? 274 : 262, 18, '#fff', { line: COL.deep, lw: 5, w: 700 });
+      if (S.best || S.best2 || S.best3) T(`Best baraka: ${S.best}` + (S.best2 ? `   Zaghouan: ${S.best2}` : '') + (S.best3 ? `   Exam: ${S.best3}/20` : ''), 484, 318, 18, '#fff', { line: COL.deep, lw: 5, w: 700 });
     } };
 };
 function muteBtnAt(x, y) { button(S.mute ? 'Sound off' : 'Sound on', x, y, 104, 34, toggleMute, { size: 16 }); }
