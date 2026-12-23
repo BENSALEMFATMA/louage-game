@@ -15,8 +15,8 @@ Title > phone call > Medina (walk) > Lablebi mini-game > Station (fill 5 seats) 
 Sidi Bou Said (walk) > Bambalouni mini-game > find the right door > Wedding (3 endings).
 
 - The TGM train is not running, which is why a louage goes to Sidi Bou Said.
-- Lina (striped shirt) bargains, Salma (hijab, bag) cooks and snacks, Nour (glasses) reads maps and clues.
-  Names are placeholders and can be changed on the title screen.
+- Fatma (striped shirt, `lina` in the code) bargains, Wafa (hijab, bag, `salma`) cooks and snacks, Emna (glasses, `nour`) reads maps and clues.
+  Names can be changed on the title screen.
 - No dead ends: a poor round costs score, never progress.
 - Score = "baraka", which picks the ending.
 

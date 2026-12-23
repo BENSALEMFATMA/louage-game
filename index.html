@@ -48,9 +48,13 @@ addEventListener('resize', fit); fit();
 
 // ---------- Saved game ----------
 const FRESH = () => ({ ch: 1, best2: 0, at: null, money: 2, jasmine: 0, baraka: 0, rings: 0, cats: [], done: {}, who: 'lina', best: 0,
-  names: { lina: 'Lina', salma: 'Salma', nour: 'Nour' }, mute: false });
+  names: { lina: 'Fatma', salma: 'Wafa', nour: 'Emna' }, mute: false });
 let S = FRESH();
-try { const o = JSON.parse(localStorage.getItem('louage')); if (o) S = { ...S, ...o, names: { ...S.names, ...o.names } }; } catch {}
+try { const o = JSON.parse(localStorage.getItem('louage')); if (o) {
+  const old = { lina: 'Lina', salma: 'Salma', nour: 'Nour' }, names = { ...S.names }; // first version's names give way to the new ones
+  for (const k in names) if (o.names?.[k] && o.names[k] !== old[k]) names[k] = o.names[k];
+  S = { ...S, ...o, names };
+} } catch {}
 const save = () => { try { localStorage.setItem('louage', JSON.stringify(S)); } catch {} };
 const newGame = (ch = 1) => { S = { ...FRESH(), ch, money: ch === 2 ? 20 : 2, names: S.names, mute: S.mute, best: S.best, best2: S.best2 }; save(); };
 const once = (key, pts) => { if (S.done[key]) return false; S.done[key] = 1; S.baraka += pts; save(); return true; };
@@ -660,7 +664,7 @@ SCENES.lablebi = () => {
     if (!on || !cust || cust.left || cust.x < 0) return; const x = 86 + K8.indexOf(k) * 112.5;
     if (cust.need[cust.i] === k) { cust.i++; sfx('ok'); anim.push({ k, x, t: 0 });
       if (cust.i === cust.need.length) { served++; const tip = Math.round(cust.p / cust.max * 2) + (girlId === 'lina' ? 1 : 0); earn += 2; tips += tip; cust.left = 1; cust.mood = 1; sfx('coin'); pop(`Sahha! +${2 + tip} DT`, 480, 190, COL.sun); burst(480, 300, [COL.sun, '#fff', COL.red]); } }
-    else if (girlId === 'nour' && !saved) { saved = true; pop('Nour stopped you!', 480, 200, '#fff'); sfx('blip'); }
+    else if (girlId === 'nour' && !saved) { saved = true; pop(`${nameOf('nour')} stopped you!`, 480, 200, '#fff'); sfx('blip'); }
     else { sfx('bad'); cust.p -= cust.max * .18; shake = .7; cust.mood = -1; pop('Not that one!', x, 380, '#ffb3a8'); }
   };
   return { tune: 'rush', get state() { return { served, earn, tips, cust, time0 }; }, add,
