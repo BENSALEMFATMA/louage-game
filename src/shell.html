@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Louage!</title>
+<meta name="claude:search" content="Louage! is an anime-style browser game set in Tunisia. Three friends cook lablebi in the medina, fill and drive a shared louage minibus, and explore Sidi Bou Said on the way to a wedding. A second chapter goes to Zaghouan to distil wild rose water and rebuild a Roman aqueduct. A side-scrolling adventure with cooking, driving, catching and pipe-puzzle mini-games, played by keyboard, mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700&family=Lalezar&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#123a72;color:#2b1b1e;font:600 17px/1.4 "Baloo Bhaijaan 2","Trebuchet MS",sans-serif;overscroll-behavior:none}
+#game{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#wait{position:fixed;inset:0;display:grid;place-items:center;color:#ffc93c;font:44px Lalezar,Impact,sans-serif;text-align:center;padding:20px}
+dialog{border:3px solid #2b1b1e;border-radius:20px;background:#fff8ea;padding:22px 26px;width:min(92vw,380px);box-shadow:0 6px 0 #2b1b1e;color:inherit}
+dialog::backdrop{background:rgba(18,40,80,.6)}h2{margin:0 0 8px;font:34px Lalezar,Impact,sans-serif;color:#1557b0}
+label{display:block;margin-top:10px}input{display:block;width:100%;min-height:44px;font:inherit;padding:6px 12px;border:2.5px solid #2b1b1e;border-radius:12px;background:#fff;color:inherit}
+input:focus-visible,dialog button:focus-visible{outline:4px solid #ffc93c}
+dialog button{margin-top:18px;width:100%;min-height:48px;border:2.5px solid #2b1b1e;border-radius:12px;background:#d6352b;color:#fff;font:24px Lalezar,Impact,sans-serif;cursor:pointer}
+</style></head><body>
+<div id="wait">Louage!</div>
+<canvas id="game" tabindex="0" role="application" aria-label="Louage! game. Arrow keys to walk, Space to jump, E to talk, 1 to 3 to switch girls, M for sound."></canvas>
+<div id="live" aria-live="polite"></div>
+<dialog id="names" aria-labelledby="nt"><form method="dialog"><h2 id="nt">Who are the three friends?</h2>
+<label for="n-lina">Striped shirt, bargains<input id="n-lina" maxlength="12" autocomplete="off"></label>
+<label for="n-salma">Hijab and big bag, cooks<input id="n-salma" maxlength="12" autocomplete="off"></label>
+<label for="n-nour">Glasses, reads maps<input id="n-nour" maxlength="12" autocomplete="off"></label>
+<button>Save names</button></form></dialog>
+<script>const ART = /*ART*/{};</script>
+<script>
+/*JS*/
+</script></body></html>
