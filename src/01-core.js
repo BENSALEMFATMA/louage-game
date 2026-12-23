@@ -20,9 +20,13 @@ addEventListener('resize', fit); fit();
 
 // ---------- Saved game ----------
 const FRESH = () => ({ ch: 1, best2: 0, at: null, money: 2, jasmine: 0, baraka: 0, rings: 0, cats: [], done: {}, who: 'lina', best: 0,
-  names: { lina: 'Lina', salma: 'Salma', nour: 'Nour' }, mute: false });
+  names: { lina: 'Fatma', salma: 'Wafa', nour: 'Emna' }, mute: false });
 let S = FRESH();
-try { const o = JSON.parse(localStorage.getItem('louage')); if (o) S = { ...S, ...o, names: { ...S.names, ...o.names } }; } catch {}
+try { const o = JSON.parse(localStorage.getItem('louage')); if (o) {
+  const old = { lina: 'Lina', salma: 'Salma', nour: 'Nour' }, names = { ...S.names }; // first version's names give way to the new ones
+  for (const k in names) if (o.names?.[k] && o.names[k] !== old[k]) names[k] = o.names[k];
+  S = { ...S, ...o, names };
+} } catch {}
 const save = () => { try { localStorage.setItem('louage', JSON.stringify(S)); } catch {} };
 const newGame = (ch = 1) => { S = { ...FRESH(), ch, money: ch === 2 ? 20 : 2, names: S.names, mute: S.mute, best: S.best, best2: S.best2 }; save(); };
 const once = (key, pts) => { if (S.done[key]) return false; S.done[key] = 1; S.baraka += pts; save(); return true; };

@@ -13,7 +13,7 @@ SCENES.lablebi = () => {
     if (!on || !cust || cust.left || cust.x < 0) return; const x = 86 + K8.indexOf(k) * 112.5;
     if (cust.need[cust.i] === k) { cust.i++; sfx('ok'); anim.push({ k, x, t: 0 });
       if (cust.i === cust.need.length) { served++; const tip = Math.round(cust.p / cust.max * 2) + (girlId === 'lina' ? 1 : 0); earn += 2; tips += tip; cust.left = 1; cust.mood = 1; sfx('coin'); pop(`Sahha! +${2 + tip} DT`, 480, 190, COL.sun); burst(480, 300, [COL.sun, '#fff', COL.red]); } }
-    else if (girlId === 'nour' && !saved) { saved = true; pop('Nour stopped you!', 480, 200, '#fff'); sfx('blip'); }
+    else if (girlId === 'nour' && !saved) { saved = true; pop(`${nameOf('nour')} stopped you!`, 480, 200, '#fff'); sfx('blip'); }
     else { sfx('bad'); cust.p -= cust.max * .18; shake = .7; cust.mood = -1; pop('Not that one!', x, 380, '#ffb3a8'); }
   };
   return { tune: 'rush', get state() { return { served, earn, tips, cust, time0 }; }, add,
