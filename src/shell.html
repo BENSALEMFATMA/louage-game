@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Louage!</title>
-<meta name="claude:search" content="Louage! is an anime-style browser game set in Tunisia. Three friends cook lablebi in the medina, fill and drive a shared louage minibus, and explore Sidi Bou Said on the way to a wedding. A second chapter goes to Zaghouan to distil wild rose water and rebuild a Roman aqueduct. A side-scrolling adventure with cooking, driving, catching and pipe-puzzle mini-games, played by keyboard, mouse or touch.">
+<meta name="claude:search" content="Louage! is an anime-style browser game set in Tunisia. Three friends cook lablebi in the medina, fill and drive a shared louage minibus, and explore Sidi Bou Said on the way to a wedding. A second chapter goes to Zaghouan to distil wild rose water and rebuild a Roman aqueduct. In the third, up to three friends online share answers in an exam at FSEGT without the prof noticing. A side-scrolling adventure with cooking, driving, catching and pipe-puzzle mini-games, played by keyboard, mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700&family=Lalezar&display=swap">
@@ -24,6 +24,9 @@ dialog button{margin-top:18px;width:100%;min-height:48px;border:2.5px solid #2b1
 <label for="n-salma">Hijab and big bag, cooks<input id="n-salma" maxlength="12" autocomplete="off"></label>
 <label for="n-nour">Glasses, reads maps<input id="n-nour" maxlength="12" autocomplete="off"></label>
 <button>Save names</button></form></dialog>
+<dialog id="join" aria-labelledby="jt"><form method="dialog"><h2 id="jt">Join a room</h2>
+<label for="j-code">The 4 letters your friend sent you<input id="j-code" maxlength="4" minlength="4" pattern="[A-Za-z]{4}" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<button value="join">Join</button><button value="" formnovalidate>Cancel</button></form></dialog>
 <script>const ART = /*ART*/{};</script>
 <script>
 /*JS*/
