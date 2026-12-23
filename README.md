@@ -13,6 +13,9 @@ An anime-style browser game about three friends crossing Tunisia by louage, the 
 Title screen > FSEGT exam > Create a room, then send the 4 letters to your friends, who choose Join a room. Empty seats are played by the computer.
 The creator should keep the game open on screen: the exam runs in their browser. If a friend cannot connect, try another Wi-Fi network. Players connect to each other directly, with help from the free public [PeerJS](https://peerjs.com) server.
 
+## Your own music
+Title screen > My music: choose a song from your device and it plays during the louage rides. It stays in your browser and is never uploaded.
+
 ## Controls
 | | Computer | Phone |
 |---|---|---|

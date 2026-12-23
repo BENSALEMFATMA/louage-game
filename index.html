@@ -15,6 +15,7 @@ dialog::backdrop{background:rgba(18,40,80,.6)}h2{margin:0 0 8px;font:34px Laleza
 label{display:block;margin-top:10px}input{display:block;width:100%;min-height:44px;font:inherit;padding:6px 12px;border:2.5px solid #2b1b1e;border-radius:12px;background:#fff;color:inherit}
 input:focus-visible,dialog button:focus-visible{outline:4px solid #ffc93c}
 dialog button{margin-top:18px;width:100%;min-height:48px;border:2.5px solid #2b1b1e;border-radius:12px;background:#d6352b;color:#fff;font:24px Lalezar,Impact,sans-serif;cursor:pointer}
+dialog p{margin:10px 0}output{display:block;overflow-wrap:anywhere;color:#1557b0;font-weight:700}dialog button.soft{background:#fff;color:inherit}
 </style></head><body>
 <div id="wait">Louage!</div>
 <canvas id="game" tabindex="0" role="application" aria-label="Louage! game. Arrow keys to walk, Space to jump, E to talk, 1 to 3 to switch girls, M for sound."></canvas>
@@ -24,6 +25,11 @@ dialog button{margin-top:18px;width:100%;min-height:48px;border:2.5px solid #2b1
 <label for="n-salma">Hijab and big bag, cooks<input id="n-salma" maxlength="12" autocomplete="off"></label>
 <label for="n-nour">Glasses, reads maps<input id="n-nour" maxlength="12" autocomplete="off"></label>
 <button>Save names</button></form></dialog>
+<dialog id="music" aria-labelledby="mt"><form method="dialog"><h2 id="mt">Music for the louage</h2>
+<label for="m-file">Choose a song from this device<input id="m-file" type="file" accept="audio/*"></label>
+<p>It plays during the rides. It stays on this device and is never sent to anyone.</p>
+<output aria-live="polite"></output>
+<button id="m-none" type="button" class="soft">Back to the mezwed</button><button>Done</button></form></dialog>
 <dialog id="join" aria-labelledby="jt"><form method="dialog"><h2 id="jt">Join a room</h2>
 <label for="j-code">The 4 letters your friend sent you<input id="j-code" maxlength="4" minlength="4" pattern="[A-Za-z]{4}" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <button value="join">Join</button><button value="" formnovalidate>Cancel</button></form></dialog>
@@ -107,7 +113,9 @@ const _ = null, TUNES = {
   title:  { bpm: 92,  v: [4,_,5,4,3,_,2,_,3,_,4,3,2,1,0,_, 0,_,2,3,4,_,5,_,4,3,2,1,0,_,_,_] },
   medina: { bpm: 100, v: [0,_,2,_,3,4,3,2,1,_,2,1,0,_,_,_, 4,_,4,5,6,_,5,4,3,4,3,2,1,_,0,_] },
   rush:   { bpm: 134, v: [0,0,2,_,3,_,2,3,4,_,3,2,1,2,0,_, 4,4,5,_,7,_,5,4,3,_,4,3,2,1,0,_] },
-  drive:  { bpm: 144, v: [0,_,4,_,3,2,3,_,4,5,4,3,2,_,1,_, 0,_,4,_,5,6,7,_,6,5,4,3,2,1,0,_] },
+  // Mezwed in the louage: a quick 6/8, one note per step, _ holds the note because the bag never stops blowing
+  drive:  { bpm: 88, mezwed: 1, r: 'D.tT.tDDtT.t', v: [4,_,4,5,4,3, 4,_,_,3,2,3, 4,_,4,5,4,3, 2,_,3,2,1,_, 2,_,2,3,2,1, 2,_,3,4,3,2, 1,_,2,1,0,1, 0,_,_,_,_,_,
+    4,_,5,6,5,4, 5,_,_,4,3,4, 5,_,4,3,4,5, 4,_,_,_,3,2, 3,_,3,4,3,2, 3,_,2,1,2,3, 2,1,2,1,0,1, 0,_,_,_,_,_] },
   sidi:   { bpm: 84,  v: [7,_,_,6,5,_,4,_,5,_,4,3,4,_,_,_, 4,_,5,_,3,_,2,_,1,_,2,1,0,_,_,_] },
   wedding:{ bpm: 130, v: [4,4,_,5,4,_,3,2,3,3,_,4,3,_,2,1, 2,2,_,3,4,_,5,4,3,2,1,2,0,_,0,_] } };
 function wake() {
@@ -125,15 +133,28 @@ function tone(f, t, d, type = 'triangle', v = .12, f2) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .02);
 }
 function tek(t, v) { const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); b.buffer = noise; f.type = 'bandpass'; f.frequency.value = 3200; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); b.connect(f).connect(g).connect(out); b.start(t); b.stop(t + .1); }
+// Two reed pipes, a hair apart in pitch, squeezed through one nasal filter. Quarter tones, as on a real mezwed.
+const MEZWED = [0, 1.5, 3, 5, 7, 8.5, 10], pipeHz = d => 440 * 2 ** (MEZWED[d] / 12);
+function pipes(f, t, d, grace) {
+  const g = ac.createGain(), nose = ac.createBiquadFilter(), soft = ac.createBiquadFilter(); nose.type = 'peaking'; nose.frequency.value = 1500; nose.Q.value = 1.4; nose.gain.value = 11; soft.type = 'lowpass'; soft.frequency.value = 4200;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.026, t + .012); g.gain.setValueAtTime(.026, t + d); g.gain.linearRampToValueAtTime(0, t + d + .02);
+  for (const [type, k] of [['sawtooth', 1], ['square', 1.008]]) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime((grace || f) * k, t); if (grace) o.frequency.setValueAtTime(f * k, t + .045); o.connect(nose); o.start(t); o.stop(t + d + .03); }
+  nose.connect(soft).connect(g).connect(out);
+}
+// One step of a tune at time t; len is the step's length
+function playStep(q, b, t, len) {
+  const R = q.r || 'D.T..TD.T.D.T.tt', r = R[b % R.length];
+  if (r === 'D') tone(120, t, .22, 'sine', .32, 55); else if (r !== '.') tek(t, r === 'T' ? .2 : .09);
+  if (q.mezwed) { const i = b % q.v.length, n = q.v[i]; if (n != null) { let k = 1; while (q.v[i + k] === _ && i + k < q.v.length) k++; pipes(pipeHz(n), t, k * len, k > 1 && pipeHz(n + 1)); } return; }
+  if (b % 2 === 0) { const n = q.v[(b / 2) % q.v.length]; if (n != null) { tone(hz(n), t, .34, 'triangle', .1); tone(hz(n) * 2.005, t, .16, 'sawtooth', .014); } }
+  if (b % 16 === 0) tone(hz(0) / 4, t, 1.1, 'triangle', .13);
+}
 function music() {
   if (!ac || ac.state !== 'running' || !tune) return;
+  if (Mine.ride(tune === 'drive')) { nextT = 0; return; }
   const q = TUNES[tune]; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
   while (nextT < ac.currentTime + .15) {
-    const r = 'D.T..TD.T.D.T.tt'[beat % 16];
-    if (r === 'D') tone(120, nextT, .22, 'sine', .32, 55); else if (r !== '.') tek(nextT, r === 'T' ? .2 : .09);
-    if (beat % 2 === 0) { const n = q.v[(beat / 2) % q.v.length]; if (n != null) { tone(hz(n), nextT, .34, 'triangle', .1); tone(hz(n) * 2.005, nextT, .16, 'sawtooth', .014); } }
-    if (beat % 16 === 0) tone(hz(0) / 4, nextT, 1.1, 'triangle', .13);
-    beat++; nextT += 30 / q.bpm / 2;
+    const len = 30 / q.bpm / 2; playStep(q, beat, nextT, len); beat++; nextT += len;
   }
 }
 const SFX = { ok: [[660, 0], [880, .07]], bad: [[190, 0], [140, .09]], coin: [[988, 0], [1319, .06]], blip: [[520, 0]], jump: [[340, 0, 620]], win: [[587, 0], [740, .1], [880, .2], [1175, .32]], horn: [[415, 0], [415, .16]], meow: [[700, 0, 480]] };
@@ -528,7 +549,7 @@ const catThing = (n, x) => ({ x, r: 60, h: 95, label: S.cats.includes(n) ? 'Pet 
 // Title screen, the phone call, and the medina of Tunis.
 SCENES.title = () => {
   const go1 = () => { newGame(); go('intro'); }; let sel = 0;
-  const opts = () => [['New trip', go1], ['Zaghouan', () => { newGame(2); go('intro2'); }], ['FSEGT exam', () => go('fsegt')], ...(S.at ? [['Continue', () => go(S.at)]] : []), ['Change names', openNames]];
+  const opts = () => [['New trip', go1], ['Zaghouan', () => { newGame(2); go('intro2'); }], ['FSEGT exam', () => go('fsegt')], ...(S.at ? [['Continue', () => go(S.at)]] : []), ['Change names', openNames], ['My music', () => openMusic()]];
   return { tune: 'title', update() { const o = opts(); if (hit('down') || hit('right')) sel = (sel + 1) % o.length; if (hit('up') || hit('left')) sel = (sel + o.length - 1) % o.length; if (hit('act') || hit('jump')) o[Math.min(sel, o.length - 1)][1](); },
     draw() {
       sky('#1a78d6', '#5db8f2', '#d9f3fb'); cloud(790, 190, 1.7); cloud(180, 150, .8); cloud(480 + Math.sin(time * .1) * 20, 262, .9);
@@ -759,7 +780,7 @@ SCENES.station = () => {
 
 SCENES.drive = () => {
   S.at = 'drive'; save();
-  const zg = S.ch === 2, LEN = 62, LANES = [402, 452, 502], TALK = ["Slower, weldi, slower!", 'Close the window, the draft!', 'Who has a charger?', 'Turn up the radio!', 'Are we there yet?', 'My cousin drives faster.', 'Did someone bring tuna?', 'Mind the sheep!'];
+  const zg = S.ch === 2, LEN = 62, LANES = [402, 452, 502], TALK = ["Slower, weldi, slower!", 'Close the window, the draft!', 'Who has a charger?', 'Turn up the mezwed!', 'Are we there yet?', 'My cousin drives faster.', 'Did someone bring tuna?', 'Mind the sheep!'];
   let on = false, d = 0, lane = 1, y = LANES[1], v = 0, hp = 5, max = 5, stuff = [], nextS = 1.4, g = S.who, safe = 0, flats = 0, jas = 0, cash = 0, hits0 = 0, talk = null, talkT = 3, far = 0, brake = false, first = true;
   const spawn = () => {
     const p = d / LEN, r = Math.random(), x = W + (g === 'nour' ? 420 : 120), free = Math.random() * 3 | 0, L = [0, 1, 2].filter(l => l !== free);
@@ -805,6 +826,7 @@ SCENES.drive = () => {
       c.fillStyle = '#565361'; c.fillRect(0, 370, W, 170); pth('M0 370H960', null, INK, 3.5); c.fillStyle = '#f7f0dc'; for (const q of [420, 470]) for (let i = 0; i < 9; i++) c.fillRect(i * 130 - far % 130, q, 62, 5);
       const items = [...stuff.map(o => [LANES[o.l], () => this.item(o)]), [y, () => { if (safe > 0 && Math.sin(time * 30) > 0) c.globalAlpha = .55; louage(190, y + 18, .88, { bob: Math.sin(far * .09) * 1.6, rot: far / 18, driver: 1, stripe: zg ? COL.red : COL.blue, heads: ['nour', 'salma', 'lina'] }); c.globalAlpha = 1; }]];
       stuff.filter(o => o.k === 'bump' || o.k === 'hole').forEach(o => this.item(o)); items.filter((q, i) => i === stuff.length || !['bump', 'hole'].includes(stuff[i].k)).sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+      if (!S.mute && !calm) for (let i = 0; i < 3; i++) { const q = (time * .45 + i / 3) % 1; c.globalAlpha = Math.min(1, (1 - q) * 2); T(i % 2 ? '♫' : '♪', 80 - q * 60 + Math.sin(time * 4 + i * 2) * 7, y - 84 - q * 56, 28, COL.sun, { al: 'center', line: INK, lw: 5 }); } c.globalAlpha = 1; // mezwed out of the back window
       stuff.filter(o => o.x > W - 20 && !['coin', 'jas'].includes(o.k)).forEach(o => { const q = LANES[o.l]; poly([W - 40, q - 24, W - 14, q + 16, W - 66, q + 16], COL.sun, INK, 3.5); T(o.k === 'bump' ? 'slow' : '!', W - 40, q + 12, o.k === 'bump' ? 18 : 30, INK, { big: 1, al: 'center' }); });
       if (talk && on) { c.font = font(20, 0, 700); const w = c.measureText(talk).width + 30; box(130, y - 162, w, 34, 14, '#fff', INK, 2.5); poly([160, y - 129, 182, y - 129, 164, y - 114], '#fff', INK, 2.5); c.fillStyle = '#fff'; c.fillRect(161, y - 134, 21, 6); T(talk, 145, y - 138, 20, INK, { w: 700 }); }
       for (let i = 0; i < max; i++) { c.save(); c.translate(30 + i * 32, 34); c.scale(.72, .72); pth('M0 14C-34-10-22-38 0-20C22-38 34-10 0 14Z', i < hp ? COL.pink : '#fff', INK, 3.5); c.restore(); }
@@ -1467,6 +1489,42 @@ function openJoin() { const d = document.getElementById('join'); held.clear(); d
 { const d = document.getElementById('join'), i = d.querySelector('input');
   i.addEventListener('input', () => { i.value = i.value.toUpperCase().replace(/[^A-Z]/g, ''); });
   d.addEventListener('close', () => { cv.focus(); if (d.returnValue === 'join' && /^[A-Z]{4}$/.test(i.value)) joinRoom(i.value); }); }
+
+// The player's own song for the louage rides. The file is kept in this browser only: never uploaded, never part of the game.
+const Mine = (() => {
+  let file = null, buf = null, busy = null, node = null, level = 1; const MAX = 40e6;
+  const db = (mode, fn) => new Promise((ok, no) => { const r = indexedDB.open('louage-music', 1); r.onupgradeneeded = () => r.result.createObjectStore('song'); r.onerror = () => no(r.error);
+    r.onsuccess = () => { const t = r.result.transaction('song', mode), q = fn(t.objectStore('song')); t.oncomplete = () => { r.result.close(); ok(q.result); }; t.onabort = t.onerror = () => { r.result.close(); no(t.error); }; }; });
+  async function decode(f) {
+    const b = await ac.decodeAudioData(await f.arrayBuffer()); let s = 0, n = 0;
+    const d = b.getChannelData(0); for (let i = 0; i < d.length; i += 97) { s += d[i] * d[i]; n++; }
+    return { b, level: clamp(.09 / (Math.sqrt(s / n) || 1), .1, 1.5) }; // loud songs come down so the bumps and coins stay audible
+  }
+  function stop() { if (!node) return; try { node.stop(); } catch {} node.disconnect(); node = null; }
+  async function choose(f) {
+    if (f.size > MAX) throw Error('This file is too big. Choose one under 40 MB.'); wake(); if (!ac) throw Error('This browser cannot play music.');
+    let d; try { d = await decode(f); } catch { throw Error('This file cannot be played. Try an MP3.'); }
+    stop(); file = f; buf = d.b; level = d.level; try { await db('readwrite', s => s.put({ blob: f, name: f.name }, 'mine')); } catch { return false; } return true;
+  }
+  async function clear() { stop(); file = buf = null; try { await db('readwrite', s => s.delete('mine')); } catch {} }
+  // Called every frame by music(); true means the player's song has the ride, so the mezwed stays quiet
+  function ride(on) {
+    if (!on || !file) { stop(); return false; }
+    if (!buf) { const f = file; busy ||= decode(f).then(d => { if (file === f) { buf = d.b; level = d.level; } }, () => { if (file === f) file = null; }).finally(() => { busy = null; }); return true; }
+    if (!node) { const g = ac.createGain(); g.gain.value = level; node = ac.createBufferSource(); node.buffer = buf; node.loop = true; node.connect(g).connect(out); node.start(); }
+    return true;
+  }
+  const ready = db('readonly', s => s.get('mine')).then(r => { if (r?.blob && !file) file = new File([r.blob], r.name || 'My song'); }).catch(() => {});
+  return { choose, clear, ride, ready, get name() { return file?.name || ''; }, get playing() { return !!node; } };
+})();
+{ const d = document.getElementById('music'), pickSong = d.querySelector('input'), note = d.querySelector('output'), none = d.querySelector('#m-none');
+  const show = s => { note.textContent = s || (Mine.name ? 'Now: ' + Mine.name : 'Now: the game\'s own mezwed'); none.hidden = !Mine.name; };
+  pickSong.addEventListener('change', async () => { const f = pickSong.files[0]; if (!f) return; pickSong.disabled = true; show('Opening your song...');
+    try { const kept = await Mine.choose(f); show(kept ? '' : `Now: ${f.name} (until you close the game)`); } catch (e) { show(e.message); } pickSong.disabled = false; pickSong.value = ''; });
+  none.addEventListener('click', async () => { await Mine.clear(); show(); });
+  d.addEventListener('close', () => cv.focus());
+  var openMusic = () => { held.clear(); show(); d.showModal(); };
+}
 
 // Start-up and the frame loop.
 {
