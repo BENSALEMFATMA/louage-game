@@ -15,6 +15,7 @@ dialog::backdrop{background:rgba(18,40,80,.6)}h2{margin:0 0 8px;font:34px Laleza
 label{display:block;margin-top:10px}input{display:block;width:100%;min-height:44px;font:inherit;padding:6px 12px;border:2.5px solid #2b1b1e;border-radius:12px;background:#fff;color:inherit}
 input:focus-visible,dialog button:focus-visible{outline:4px solid #ffc93c}
 dialog button{margin-top:18px;width:100%;min-height:48px;border:2.5px solid #2b1b1e;border-radius:12px;background:#d6352b;color:#fff;font:24px Lalezar,Impact,sans-serif;cursor:pointer}
+dialog p{margin:10px 0}output{display:block;overflow-wrap:anywhere;color:#1557b0;font-weight:700}dialog button.soft{background:#fff;color:inherit}
 </style></head><body>
 <div id="wait">Louage!</div>
 <canvas id="game" tabindex="0" role="application" aria-label="Louage! game. Arrow keys to walk, Space to jump, E to talk, 1 to 3 to switch girls, M for sound."></canvas>
@@ -24,6 +25,11 @@ dialog button{margin-top:18px;width:100%;min-height:48px;border:2.5px solid #2b1
 <label for="n-salma">Hijab and big bag, cooks<input id="n-salma" maxlength="12" autocomplete="off"></label>
 <label for="n-nour">Glasses, reads maps<input id="n-nour" maxlength="12" autocomplete="off"></label>
 <button>Save names</button></form></dialog>
+<dialog id="music" aria-labelledby="mt"><form method="dialog"><h2 id="mt">Music for the louage</h2>
+<label for="m-file">Choose a song from this device<input id="m-file" type="file" accept="audio/*"></label>
+<p>It plays during the rides. It stays on this device and is never sent to anyone.</p>
+<output aria-live="polite"></output>
+<button id="m-none" type="button" class="soft">Back to the mezwed</button><button>Done</button></form></dialog>
 <dialog id="join" aria-labelledby="jt"><form method="dialog"><h2 id="jt">Join a room</h2>
 <label for="j-code">The 4 letters your friend sent you<input id="j-code" maxlength="4" minlength="4" pattern="[A-Za-z]{4}" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <button value="join">Join</button><button value="" formnovalidate>Cancel</button></form></dialog>

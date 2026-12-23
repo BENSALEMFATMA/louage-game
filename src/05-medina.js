@@ -1,7 +1,7 @@
 // Title screen, the phone call, and the medina of Tunis.
 SCENES.title = () => {
   const go1 = () => { newGame(); go('intro'); }; let sel = 0;
-  const opts = () => [['New trip', go1], ['Zaghouan', () => { newGame(2); go('intro2'); }], ['FSEGT exam', () => go('fsegt')], ...(S.at ? [['Continue', () => go(S.at)]] : []), ['Change names', openNames]];
+  const opts = () => [['New trip', go1], ['Zaghouan', () => { newGame(2); go('intro2'); }], ['FSEGT exam', () => go('fsegt')], ...(S.at ? [['Continue', () => go(S.at)]] : []), ['Change names', openNames], ['My music', () => openMusic()]];
   return { tune: 'title', update() { const o = opts(); if (hit('down') || hit('right')) sel = (sel + 1) % o.length; if (hit('up') || hit('left')) sel = (sel + o.length - 1) % o.length; if (hit('act') || hit('jump')) o[Math.min(sel, o.length - 1)][1](); },
     draw() {
       sky('#1a78d6', '#5db8f2', '#d9f3fb'); cloud(790, 190, 1.7); cloud(180, 150, .8); cloud(480 + Math.sin(time * .1) * 20, 262, .9);

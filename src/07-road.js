@@ -51,7 +51,7 @@ SCENES.station = () => {
 
 SCENES.drive = () => {
   S.at = 'drive'; save();
-  const zg = S.ch === 2, LEN = 62, LANES = [402, 452, 502], TALK = ["Slower, weldi, slower!", 'Close the window, the draft!', 'Who has a charger?', 'Turn up the radio!', 'Are we there yet?', 'My cousin drives faster.', 'Did someone bring tuna?', 'Mind the sheep!'];
+  const zg = S.ch === 2, LEN = 62, LANES = [402, 452, 502], TALK = ["Slower, weldi, slower!", 'Close the window, the draft!', 'Who has a charger?', 'Turn up the mezwed!', 'Are we there yet?', 'My cousin drives faster.', 'Did someone bring tuna?', 'Mind the sheep!'];
   let on = false, d = 0, lane = 1, y = LANES[1], v = 0, hp = 5, max = 5, stuff = [], nextS = 1.4, g = S.who, safe = 0, flats = 0, jas = 0, cash = 0, hits0 = 0, talk = null, talkT = 3, far = 0, brake = false, first = true;
   const spawn = () => {
     const p = d / LEN, r = Math.random(), x = W + (g === 'nour' ? 420 : 120), free = Math.random() * 3 | 0, L = [0, 1, 2].filter(l => l !== free);
@@ -97,6 +97,7 @@ SCENES.drive = () => {
       c.fillStyle = '#565361'; c.fillRect(0, 370, W, 170); pth('M0 370H960', null, INK, 3.5); c.fillStyle = '#f7f0dc'; for (const q of [420, 470]) for (let i = 0; i < 9; i++) c.fillRect(i * 130 - far % 130, q, 62, 5);
       const items = [...stuff.map(o => [LANES[o.l], () => this.item(o)]), [y, () => { if (safe > 0 && Math.sin(time * 30) > 0) c.globalAlpha = .55; louage(190, y + 18, .88, { bob: Math.sin(far * .09) * 1.6, rot: far / 18, driver: 1, stripe: zg ? COL.red : COL.blue, heads: ['nour', 'salma', 'lina'] }); c.globalAlpha = 1; }]];
       stuff.filter(o => o.k === 'bump' || o.k === 'hole').forEach(o => this.item(o)); items.filter((q, i) => i === stuff.length || !['bump', 'hole'].includes(stuff[i].k)).sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+      if (!S.mute && !calm) for (let i = 0; i < 3; i++) { const q = (time * .45 + i / 3) % 1; c.globalAlpha = Math.min(1, (1 - q) * 2); T(i % 2 ? '♫' : '♪', 80 - q * 60 + Math.sin(time * 4 + i * 2) * 7, y - 84 - q * 56, 28, COL.sun, { al: 'center', line: INK, lw: 5 }); } c.globalAlpha = 1; // mezwed out of the back window
       stuff.filter(o => o.x > W - 20 && !['coin', 'jas'].includes(o.k)).forEach(o => { const q = LANES[o.l]; poly([W - 40, q - 24, W - 14, q + 16, W - 66, q + 16], COL.sun, INK, 3.5); T(o.k === 'bump' ? 'slow' : '!', W - 40, q + 12, o.k === 'bump' ? 18 : 30, INK, { big: 1, al: 'center' }); });
       if (talk && on) { c.font = font(20, 0, 700); const w = c.measureText(talk).width + 30; box(130, y - 162, w, 34, 14, '#fff', INK, 2.5); poly([160, y - 129, 182, y - 129, 164, y - 114], '#fff', INK, 2.5); c.fillStyle = '#fff'; c.fillRect(161, y - 134, 21, 6); T(talk, 145, y - 138, 20, INK, { w: 700 }); }
       for (let i = 0; i < max; i++) { c.save(); c.translate(30 + i * 32, 34); c.scale(.72, .72); pth('M0 14C-34-10-22-38 0-20C22-38 34-10 0 14Z', i < hp ? COL.pink : '#fff', INK, 3.5); c.restore(); }
